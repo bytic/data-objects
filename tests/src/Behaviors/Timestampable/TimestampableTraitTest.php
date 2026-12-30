@@ -29,6 +29,7 @@ class TimestampableTraitTest extends AbstractTest
         $object = new $class();
         self::assertSame($expected, $object->usesTimestamps());
     }
+
     public function testGetTimestampsAttributes()
     {
         $object = new CustomTimestampable();
@@ -124,6 +125,35 @@ class TimestampableTraitTest extends AbstractTest
         $dateGet = $book->updated_at;
         self::assertInstanceOf(\DateTime::class, $dateGet);
         self::assertSame($date1->toDateTimeString(), $dateGet->toDateTimeString());
+    }
+
+    public function testTouchTimestamps()
+    {
+        $old = '2020-01-02 03:04:05';
+        $load = function () use ($old) {
+            $book = new Book();
+            $data = ['id' => 1, 'title' => 'Old', 'created_at' => $old, 'updated_at' => $old];
+            $book->fill($data);
+            $book->fillOriginal($data);
+
+            return $book;
+        };
+
+        $book = $load();
+        $book->touchTimestamps(['updated_at']);
+        self::assertSame($old, (string) $book->updated_at, 'No change, no new time');
+        self::assertFalse($book->isDirty());
+
+        $book->title = 'New';
+        $book->touchTimestamps(['updated_at']);
+        self::assertEqualsWithDelta(time(), $book->updated_at->getTimestamp(), 5);
+        self::assertSame($old, (string) $book->created_at);
+
+        $book = $load();
+        $book->title = 'New';
+        $book->updated_at = '2021-01-01 00:00:00';
+        $book->touchTimestamps(['updated_at']);
+        self::assertSame('2021-01-01 00:00:00', (string) $book->updated_at, 'Set by hand');
     }
 
     public function testCreateTimestamps()

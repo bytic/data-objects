@@ -52,12 +52,17 @@ trait TimestampableManagerTrait
             }
 
             /** @var TimestampableTrait $record */
+            if ('update' === $type && method_exists($record, 'touchTimestamps')) {
+                $record->touchTimestamps($attributes);
+
+                return;
+            }
             $record->updatedTimestamps($attributes);
         };
 
         $events = ['creating' => 'create', 'updating' => 'update'];
         foreach ($events as $event => $type) {
-            if (false == \is_callable(self::class. '::' . $event)) {
+            if (false == \is_callable(self::class . '::' . $event)) {
                 continue;
             }
             static::$event(
