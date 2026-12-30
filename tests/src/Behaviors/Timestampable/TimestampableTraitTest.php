@@ -29,6 +29,7 @@ class TimestampableTraitTest extends AbstractTest
         $object = new $class();
         self::assertSame($expected, $object->usesTimestamps());
     }
+
     public function testGetTimestampsAttributes()
     {
         $object = new CustomTimestampable();
