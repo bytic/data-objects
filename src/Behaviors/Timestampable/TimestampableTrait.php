@@ -47,6 +47,41 @@ trait TimestampableTrait
     }
 
     /**
+     * Sets the time of an update. A time that was set by hand is kept, and a record
+     * without other changes keeps its old time, so that saving it writes nothing.
+     */
+    public function touchTimestamps(array $attributes): void
+    {
+        if (false === $this->usesTimestamps() || !method_exists($this, 'getDirty')) {
+            $this->updatedTimestamps($attributes);
+
+            return;
+        }
+
+        $changed = [] !== array_diff_key($this->getDirty(), array_flip($attributes));
+        foreach ($attributes as $attribute) {
+            if (empty($this->getPropertyRaw($attribute)) || ($changed && !$this->isTimestampSetByHand($attribute))) {
+                $this->setModelTimeAttribute($attribute);
+            }
+        }
+    }
+
+    private function isTimestampSetByHand(string $attribute): bool
+    {
+        $value = $this->getPropertyRaw($attribute);
+        $original = $this->getRawOriginal($attribute);
+        $toTime = static function ($time) {
+            if ($time instanceof \DateTimeInterface) {
+                return $time->getTimestamp();
+            }
+
+            return is_numeric($time) ? (int) $time : strtotime((string) $time);
+        };
+
+        return $toTime($value) !== $toTime($original);
+    }
+
+    /**
      * Determine if the model uses timestamps.
      */
     public function usesTimestamps(): bool

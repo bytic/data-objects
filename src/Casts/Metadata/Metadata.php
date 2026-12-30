@@ -173,7 +173,9 @@ class Metadata extends BaseArrayObject implements \JsonSerializable, \Serializab
 
     protected function callObserver()
     {
-        \call_user_func($this->observer, $this);
+        if (null !== $this->observer) {
+            \call_user_func($this->observer, $this);
+        }
     }
 
     public function merge(Metadata|array $metadata2): void

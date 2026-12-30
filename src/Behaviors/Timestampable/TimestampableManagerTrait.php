@@ -52,6 +52,11 @@ trait TimestampableManagerTrait
             }
 
             /** @var TimestampableTrait $record */
+            if ('update' === $type && method_exists($record, 'touchTimestamps')) {
+                $record->touchTimestamps($attributes);
+
+                return;
+            }
             $record->updatedTimestamps($attributes);
         };
 
